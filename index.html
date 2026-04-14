@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Table Comparison</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+    text-align: center;
+    margin-top: 30px;
+}
+
+h2 { color: #60a5fa; }
+
+/* Buttons */
+button {
+    padding: 7px 12px;
+    margin: 5px;
+    border: none;
+    border-radius: 5px;
+    background: #1d4ed8;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover { background: #2563eb; }
+
+/* Delete button */
+.delete-btn {
+    background: #dc2626;
+}
+
+.delete-btn:hover {
+    background: #ef4444;
+}
+
+/* Form */
+input {
+    padding: 7px;
+    margin: 5px;
+    border-radius: 5px;
+    border: none;
+}
+
+/* Table */
+table {
+    margin: 20px auto;
+    border-collapse: collapse;
+    width: 75%;
+    background: #1e293b;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+th {
+    background: #1d4ed8;
+    padding: 10px;
+}
+
+td {
+    padding: 10px;
+    border-bottom: 1px solid #334155;
+}
+
+/* Animation */
+.fade-in {
+    animation: fadeIn 0.4s ease-in;
+}
+
+@keyframes fadeIn {
+    from {opacity: 0; transform: translateY(10px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+
+#methodUsed { color: #93c5fd; }
+#comparison { font-size: 14px; color: #cbd5f5; }
+
+</style>
+</head>
+<body>
+
+<h2>Product Table Comparison</h2>
+
+<!-- Buttons -->
+<button onclick="loadInnerHTML()">innerHTML</button>
+<button onclick="loadDOM()">DOM Method</button>
+<button onclick="clearTable()">Clear</button>
+
+<!-- Add Product -->
+<div>
+    <input type="text" id="name" placeholder="Product Name">
+    <input type="number" id="price" placeholder="Price">
+    <input type="text" id="category" placeholder="Category">
+    <button onclick="addProduct()">Add Product</button>
+</div>
+
+<!-- Table -->
+<table>
+    <thead>
+        <tr>
+            <th>Product Name</th>
+            <th>Price</th>
+            <th>Category</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+</table>
+
+<p id="methodUsed"></p>
+<p id="comparison"></p>
+
+<script>
+let products = [
+    {name: "Smart Watch", price: 5500, category: "Electronics"},
+    {name: "Water Bottle", price: 300, category: "Home Essentials"},
+    {name: "Notebook Set", price: 6000, category: "School Supplies"},
+    {name: "Desk Lamp", price: 800, category: "Home Essentials"},
+    {name: "Running Shoes", price: 3200, category: "Fashion"}
+];
+
+// Render function (used by both methods)
+function renderRowsHTML() {
+    let output = "";
+
+    products.forEach((p, index) => {
+        output += `
+            <tr class="fade-in">
+                <td>${p.name}</td>
+                <td>${p.price}</td>
+                <td>${p.category}</td>
+                <td>
+                    <button class="delete-btn" onclick="deleteProduct(${index})">Delete</button>
+                </td>
+            </tr>
+        `;
+    });
+
+    document.getElementById("tableBody").innerHTML = output;
+}
+
+// innerHTML
+function loadInnerHTML() {
+    renderRowsHTML();
+    document.getElementById("methodUsed").textContent = "Method Used: innerHTML";
+    document.getElementById("comparison").textContent =
+        "innerHTML is faster and simpler but redraws the whole table.";
+}
+
+// DOM
+function loadDOM() {
+    const tbody = document.getElementById("tableBody");
+    tbody.innerHTML = "";
+
+    products.forEach((p, index) => {
+        let row = document.createElement("tr");
+        row.classList.add("fade-in");
+
+        let name = document.createElement("td");
+        name.textContent = p.name;
+
+        let price = document.createElement("td");
+        price.textContent = p.price;
+
+        let category = document.createElement("td");
+        category.textContent = p.category;
+
+        let action = document.createElement("td");
+        let btn = document.createElement("button");
+        btn.textContent = "Delete";
+        btn.classList.add("delete-btn");
+        btn.onclick = () => deleteProduct(index);
+
+        action.appendChild(btn);
+
+        row.appendChild(name);
+        row.appendChild(price);
+        row.appendChild(category);
+        row.appendChild(action);
+
+        tbody.appendChild(row);
+    });
+
+    document.getElementById("methodUsed").textContent = "Method Used: DOM";
+    document.getElementById("comparison").textContent =
+        "DOM method allows precise updates but uses more code.";
+}
+
+// Add product (AUTO SHOW)
+function addProduct() {
+    let name = document.getElementById("name").value;
+    let price = document.getElementById("price").value;
+    let category = document.getElementById("category").value;
+
+    if(name && price && category){
+        products.push({name, price, category});
+        renderRowsHTML(); // auto refresh
+    } else {
+        alert("Fill all fields!");
+    }
+}
+
+// Delete product
+function deleteProduct(index) {
+    products.splice(index, 1);
+    renderRowsHTML();
+}
+
+// Clear
+function clearTable() {
+    document.getElementById("tableBody").innerHTML = "";
+    document.getElementById("methodUsed").textContent = "";
+    document.getElementById("comparison").textContent = "";
+}
+</script>
+
+</body>
+</html>
